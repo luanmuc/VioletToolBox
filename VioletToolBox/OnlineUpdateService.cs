@@ -65,6 +65,7 @@ namespace WpfApp1
     {
         public const string RepositoryOwner = "luanmuc";
         public const string RepositoryName = "VioletToolBox";
+        public const string ExecutableFileName = "紫罗兰工具箱.exe";
 
         private const string ExpectedReleasePrefix =
             "https://github.com/" + RepositoryOwner + "/" + RepositoryName + "/releases/download/";
@@ -381,11 +382,11 @@ namespace WpfApp1
             string? stageRoot = FindStagedRoot(stagingDir);
             if (string.IsNullOrWhiteSpace(stageRoot))
             {
-                throw new InvalidDataException("更新包中找不到 VioletToolBox.exe，无法安装");
+                throw new InvalidDataException($"更新包中找不到 {ExecutableFileName}，无法安装");
             }
 
             string installRoot = Path.TrimEndingDirectorySeparator(PortablePaths.Root);
-            if (!File.Exists(Path.Combine(installRoot, "VioletToolBox.exe")))
+            if (!File.Exists(Path.Combine(installRoot, ExecutableFileName)))
             {
                 throw new InvalidOperationException("当前程序目录结构不完整，无法自动更新");
             }
@@ -424,7 +425,7 @@ namespace WpfApp1
         public static void StartUpdateInstaller(PreparedOnlineUpdate prepared)
         {
             string installRoot = Path.TrimEndingDirectorySeparator(PortablePaths.Root);
-            string exePath = Path.Combine(installRoot, "VioletToolBox.exe");
+            string exePath = Path.Combine(installRoot, ExecutableFileName);
 
             var startInfo = new ProcessStartInfo
             {
@@ -612,8 +613,8 @@ namespace WpfApp1
 
                 using ZipArchive archive = ZipFile.OpenRead(path);
                 return archive.Entries.Any(entry =>
-                    entry.FullName.Equals("VioletToolBox.exe", StringComparison.OrdinalIgnoreCase) ||
-                    entry.FullName.EndsWith("/VioletToolBox.exe", StringComparison.OrdinalIgnoreCase));
+                    entry.FullName.Equals(ExecutableFileName, StringComparison.OrdinalIgnoreCase) ||
+                    entry.FullName.EndsWith("/" + ExecutableFileName, StringComparison.OrdinalIgnoreCase));
             }
             catch
             {
@@ -648,13 +649,13 @@ namespace WpfApp1
 
         private static string? FindStagedRoot(string stagingDir)
         {
-            string directExe = Path.Combine(stagingDir, "VioletToolBox.exe");
+            string directExe = Path.Combine(stagingDir, ExecutableFileName);
             if (File.Exists(directExe))
             {
                 return stagingDir;
             }
 
-            string[] exeFiles = Directory.GetFiles(stagingDir, "VioletToolBox.exe", SearchOption.AllDirectories);
+            string[] exeFiles = Directory.GetFiles(stagingDir, ExecutableFileName, SearchOption.AllDirectories);
             if (exeFiles.Length == 0)
             {
                 return null;

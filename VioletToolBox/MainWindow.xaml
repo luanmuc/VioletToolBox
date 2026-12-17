@@ -370,7 +370,7 @@
         </ResourceDictionary>
     </FrameworkElement.Resources>
     <Grid x:Name="WindowRoot" Background="#01FFFFFF">
-    <Viewbox Stretch="Uniform">
+    <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Border
             Width="1000" Height="800"
             Background="#FFFFFFFF"

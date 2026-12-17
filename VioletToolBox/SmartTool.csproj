@@ -6,9 +6,9 @@
     <AssemblyName>VioletToolBox</AssemblyName>
     <Product>VioletToolBox</Product>
     <Title>VioletToolBox</Title>
-    <Version>3.2.1</Version>
-    <AssemblyVersion>3.2.1.0</AssemblyVersion>
-    <FileVersion>3.2.1.0</FileVersion>
+    <Version>3.8.0</Version>
+    <AssemblyVersion>3.8.0.0</AssemblyVersion>
+    <FileVersion>3.8.0.0</FileVersion>
     <PackageId>VioletToolBox</PackageId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

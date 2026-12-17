@@ -362,14 +362,14 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Thumb}">
-                            <Border Background="Transparent"/>
+                            <Border Background="#01FFFFFF"/>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
         </ResourceDictionary>
     </FrameworkElement.Resources>
-    <Grid x:Name="WindowRoot">
+    <Grid x:Name="WindowRoot" Background="#01FFFFFF">
     <Viewbox Stretch="Uniform">
         <Border
             Width="1000" Height="800"
@@ -394,17 +394,6 @@
 				CornerRadius="20,20,0,0"
 				MouseLeftButtonDown="Border_MouseLeftButtonDown" Grid.ColumnSpan="2">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition
-							Width="91*" />
-                            <ColumnDefinition
-							Width="29*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel
-						Orientation="Horizontal"
-						HorizontalAlignment="Left"
-						VerticalAlignment="Center"
-						Margin="5,0,0,0"/>
                         <TextBlock
 						HorizontalAlignment="Left"
 						VerticalAlignment="Top"
@@ -414,121 +403,117 @@
                         Height="22" Margin="10,6,0,0" FontFamily="Segoe UI Variable Display">
                         <Run Text="紫罗兰工具箱"/>
                         </TextBlock>
-                        <Button
-                            x:Name="CloseButton"
-                            Background="#00FFFFFF"
-                            Foreground="#FFFFFFFF"
-                            BorderThickness="0"
-                            FontSize="18"
-                            FontWeight="Bold"
-                            Cursor="Hand"
-                            Click="CloseButton_Click" Margin="201,2,10,2" Grid.Column="1">
-                            <Button.Content>
-                                <svg:SvgViewbox Source="images/关闭.svg" Width="12" Height="12" />
-                            </Button.Content>
-                            <Button.Style>
-                                <Style
-                                    TargetType="{x:Type Button}">
-                                    <Setter
-										Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate
-												TargetType="{x:Type Button}">
-                                                <Border
-													Background="{TemplateBinding Background}"
-													CornerRadius="3">
-                                                    <ContentPresenter
-														HorizontalAlignment="Center"
-														VerticalAlignment="Center" />
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger
-														Property="IsMouseOver"
-														Value="True">
-                                                        <Setter
-															Property="Background"
-															Value="#FFE81123" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button
-                            x:Name="MinimizeButton"
-                            Background="#00FFFFFF"
-                            Foreground="#FFFFFFFF"
-                            BorderThickness="0"
-                            FontSize="16"
-                            FontWeight="Bold"
-                            Cursor="Hand"
-                            Click="MinimizeButton_Click" Margin="177,2,34,2" Grid.Column="1">
-                            <Button.Content>
-                                <svg:SvgViewbox Source="images/最小化.svg" Width="14" Height="15" />
-                            </Button.Content>
-                            <Button.Style>
-                                <Style
-                                    TargetType="{x:Type Button}">
-                                    <Setter
-										Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate
-												TargetType="{x:Type Button}">
-                                                <Border
-													Background="{TemplateBinding Background}"
-													CornerRadius="3">
-                                                    <ContentPresenter
-														HorizontalAlignment="Center"
-														VerticalAlignment="Center" />
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger
-														Property="IsMouseOver"
-														Value="True">
-                                                        <Setter
-															Property="Background"
-															Value="#FF404040" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button
-                            x:Name="MaximizeButton"
-                            Background="#00FFFFFF"
-                            Foreground="#FFFFFFFF"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Click="MaximizeButton_Click" Margin="153,2,58,2" Grid.Column="1">
-                            <Button.Content>
-                                <Path x:Name="MaximizeIconPath" Width="12" Height="12" Stretch="Uniform"
-                                      Stroke="#FFFFFFFF" StrokeThickness="1.5" Fill="Transparent"
-                                      Data="M0,0 H12 V12 H0 Z"/>
-                            </Button.Content>
-                            <Button.Style>
-                                <Style TargetType="{x:Type Button}">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="{x:Type Button}">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="3">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter Property="Background" Value="#FF404040" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,10,0">
+                            <Button
+                                x:Name="MaximizeButton"
+                                Width="32"
+                                Height="26"
+                                Margin="0,0,4,0"
+                                Background="#00FFFFFF"
+                                Foreground="#FFFFFFFF"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="MaximizeButton_Click">
+                                <Button.Content>
+                                    <Path x:Name="MaximizeIconPath" Width="12" Height="12" Stretch="Uniform"
+                                          Stroke="#FFFFFFFF" StrokeThickness="1.5" Fill="Transparent"
+                                          Data="M0,0 H12 V12 H0 Z"/>
+                                </Button.Content>
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#FF404040" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter Property="Background" Value="#FF505050" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button
+                                x:Name="MinimizeButton"
+                                Width="32"
+                                Height="26"
+                                Margin="0,0,4,0"
+                                Background="#00FFFFFF"
+                                Foreground="#FFFFFFFF"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="MinimizeButton_Click">
+                                <Button.Content>
+                                    <svg:SvgViewbox Source="images/最小化.svg" Width="14" Height="15" />
+                                </Button.Content>
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#FF404040" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter Property="Background" Value="#FF505050" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button
+                                x:Name="CloseButton"
+                                Width="32"
+                                Height="26"
+                                Background="#00FFFFFF"
+                                Foreground="#FFFFFFFF"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Click="CloseButton_Click">
+                                <Button.Content>
+                                    <svg:SvgViewbox Source="images/关闭.svg" Width="12" Height="12" />
+                                </Button.Content>
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#FFE81123" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter Property="Background" Value="#FFC50F1F" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
                     </Grid>
                 </Border>
                 <Grid
@@ -10740,13 +10725,13 @@
             </Grid>
         </Border>
     </Viewbox>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Left" Width="6" HorizontalAlignment="Left" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Right" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Top" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Top" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Bottom" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopLeft" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopRight" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomLeft" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
-    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomRight" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Left" Width="8" HorizontalAlignment="Left" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Right" Width="8" HorizontalAlignment="Right" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Top" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Top" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Bottom" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopLeft" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopRight" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomLeft" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomRight" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
     </Grid>
 </Window>

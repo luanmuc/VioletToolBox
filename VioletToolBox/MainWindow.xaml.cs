@@ -954,6 +954,7 @@ namespace WpfApp1
             // 初始化所有分区集合
             allPartitions = new ObservableCollection<PartitionInfo>();
             InitializeComponent();
+            InitializeNativeWindowResize();
             allPartitions.CollectionChanged += AllPartitions_CollectionChanged;
             UpdatePartitionSelectionSummary();
             InitializeAutoRootModeUiState();

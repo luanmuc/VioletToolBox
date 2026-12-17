@@ -1006,8 +1006,7 @@ namespace WpfApp1
             _edlEngine?.SetLoaderProfile(option.FirehoseProfile, option.AuthType);
 
             string cacheRoot = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "VioletTool",
+                PortablePaths.CacheRoot,
                 "qc_cache");
             string safeName = Regex.Replace(option.DisplayName, @"[\\/:*?""<>|]+", "_");
             string itemDir = Path.Combine(cacheRoot, safeName);

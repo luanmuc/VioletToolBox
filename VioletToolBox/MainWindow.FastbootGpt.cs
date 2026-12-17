@@ -831,7 +831,7 @@ namespace WpfApp1
                 throw new ArgumentOutOfRangeException(nameof(sectorCount));
             }
 
-            string temporaryFile = Path.Combine(Path.GetTempPath(), $"violet_gpt_{Guid.NewGuid():N}.bin");
+            string temporaryFile = Path.Combine(PortablePaths.TempRoot, $"violet_gpt_{Guid.NewGuid():N}.bin");
             try
             {
                 var startInfo = new ProcessStartInfo

@@ -35,7 +35,7 @@ namespace WpfApp1
             }
 
             _violetDownloadInitialized = true;
-            VioletDownloadOutputPathTextBox.Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) + Path.DirectorySeparatorChar;
+            VioletDownloadOutputPathTextBox.Text = PortablePaths.DownloadRoot + Path.DirectorySeparatorChar;
             VioletDownloadProgressBar.Tag = "等待开始下载...";
             VioletDownloadProgressTextBlock.Text = "等待开始下载...";
             UpdateVioletDownloadUiState(isRunning: false);
@@ -509,7 +509,7 @@ namespace WpfApp1
                 return directory;
             }
 
-            return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            return PortablePaths.DownloadRoot;
         }
 
         private void UpdateVioletDownloadUiState(bool isRunning)

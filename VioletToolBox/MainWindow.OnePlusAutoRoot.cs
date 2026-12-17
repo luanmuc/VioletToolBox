@@ -49,8 +49,7 @@ namespace WpfApp1
             if (OfflinePatchModeRadioButton != null) OfflinePatchModeRadioButton.IsEnabled = false;
             SetPatchSchemeSelectionEnabled(false);
 
-            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            string violetTmpRoot = Path.Combine(desktop, "VioletTmp");
+            string violetTmpRoot = Path.Combine(PortablePaths.TempRoot, "VioletTmp");
             bool createdTmpRoot = !Directory.Exists(violetTmpRoot);
             string workDirectory = Path.Combine(violetTmpRoot, "AutoRoot_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             string originalTempDirectory = tempDir;
@@ -410,8 +409,7 @@ namespace WpfApp1
             if (btnSelectBoot != null) btnSelectBoot.IsEnabled = false;
             SetPatchSchemeSelectionEnabled(false);
 
-            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            string violetTmpRoot = Path.Combine(desktop, "VioletTmp");
+            string violetTmpRoot = Path.Combine(PortablePaths.TempRoot, "VioletTmp");
             bool createdTmpRoot = !Directory.Exists(violetTmpRoot);
             string workDirectory = Path.Combine(violetTmpRoot, "OfflineAutoFlash_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             string originalTempDirectory = tempDir;
@@ -773,12 +771,12 @@ namespace WpfApp1
         {
             try
             {
-                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                string target = Path.Combine(desktop, fileName);
+                string downloadDirectory = PortablePaths.DownloadRoot;
+                string target = Path.Combine(downloadDirectory, fileName);
                 if (File.Exists(target))
                 {
                     target = Path.Combine(
-                        desktop,
+                        downloadDirectory,
                         Path.GetFileNameWithoutExtension(fileName) + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + Path.GetExtension(fileName));
                 }
                 File.Copy(sourceApk, target, overwrite: false);
@@ -868,8 +866,7 @@ namespace WpfApp1
 
             string[] candidateRoots =
             {
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+                PortablePaths.DataRoot
             };
             Exception? lastError = null;
             foreach (string root in candidateRoots
@@ -878,7 +875,7 @@ namespace WpfApp1
             {
                 try
                 {
-                    string directory = Path.Combine(root, "VioletTool");
+                    string directory = root;
                     Directory.CreateDirectory(directory);
                     TrySetHiddenAttribute(directory);
                     string usageFile = Path.Combine(directory, "Used.txt");
@@ -1048,24 +1045,6 @@ namespace WpfApp1
             else Dispatcher.Invoke(Update);
         }
 
-        private void AutorootDonateLink_RequestNavigate(
-            object sender,
-            System.Windows.Navigation.RequestNavigateEventArgs e)
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = e.Uri.AbsoluteUri,
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception ex)
-            {
-                AppendAutorootLog($"打开赞赏页面失败: {ex.Message}", "yellow");
-            }
-            e.Handled = true;
-        }
 
         private async Task<string> GetSingleAdbSystemDeviceAsync(string adbPath, CancellationToken cancellationToken)
         {
@@ -1370,7 +1349,7 @@ namespace WpfApp1
                                      throw new InvalidOperationException("无法确定修补镜像输出目录。");
             Directory.CreateDirectory(outputDirectory);
 
-            string tempRoot = Path.Combine(Path.GetTempPath(), "VioletTool", "KernelPatch");
+            string tempRoot = Path.Combine(PortablePaths.TempRoot, "KernelPatch");
             string workDirectory = Path.Combine(tempRoot, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(workDirectory);
             string workBoot = Path.Combine(workDirectory, "boot.img");

@@ -11,6 +11,9 @@
 	Title="紫罗兰工具箱"
 	WindowStyle="None"
 	AllowsTransparency="True"
+	ResizeMode="CanResize"
+	MinWidth="680"
+	MinHeight="544"
 	Background="#00FFFFFF"
 	UseLayoutRounding="True"
 	SnapsToDevicePixels="True"
@@ -354,8 +357,19 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <Style x:Key="WindowResizeThumbStyle" TargetType="{x:Type Thumb}">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Thumb}">
+                            <Border Background="Transparent"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </FrameworkElement.Resources>
+    <Grid x:Name="WindowRoot">
     <Viewbox Stretch="Uniform">
         <Border
             Width="1000" Height="800"
@@ -476,6 +490,37 @@
                                                         <Setter
 															Property="Background"
 															Value="#FF404040" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button
+                            x:Name="MaximizeButton"
+                            Background="#00FFFFFF"
+                            Foreground="#FFFFFFFF"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="MaximizeButton_Click" Margin="153,2,58,2" Grid.Column="1">
+                            <Button.Content>
+                                <Path x:Name="MaximizeIconPath" Width="12" Height="12" Stretch="Uniform"
+                                      Stroke="#FFFFFFFF" StrokeThickness="1.5" Fill="Transparent"
+                                      Data="M0,0 H12 V12 H0 Z"/>
+                            </Button.Content>
+                            <Button.Style>
+                                <Style TargetType="{x:Type Button}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#FF404040" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -1725,9 +1770,6 @@
                                                              Text="0MB流量."
                                                              Foreground="#FF28A745"
                                                              FontWeight="Bold"/>
-                                                        <Run Text="   "/>
-                                                        <Hyperlink NavigateUri="https://violettool.top/others/donate.html"
-                                                                   RequestNavigate="AutorootDonateLink_RequestNavigate">点击赞赏</Hyperlink>
                                                     </TextBlock>
                                                     <ProgressBar x:Name="AutorootProgressBar"
                                                                  Grid.Row="1"
@@ -8286,79 +8328,6 @@
                                         </Grid>
                                     </Border>
 
-                                    <!-- 赞助与社交媒体区域 -->
-                                    <Border Style="{StaticResource AboutCardStyle}" Margin="0,0,0,14">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="24"/>
-                                                <ColumnDefinition Width="1"/>
-                                                <ColumnDefinition Width="24"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <!-- 收款码区域 -->
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="支持开发者" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328"/>
-                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <StackPanel Margin="0,0,12,0">
-                                                        <Border Width="132" Height="132" CornerRadius="6" BorderBrush="#FFD0D7DE" BorderThickness="1" Background="#FFF6F8FA" Padding="6">
-                                                            <Image Source="zfb.png" Stretch="Uniform"/>
-                                                        </Border>
-                                                        <TextBlock FontSize="12" Foreground="#FF0969DA" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="SemiBold"><Run Text="支付宝"/><Run Text="A"/><Run Language="zh-cn" Text="l"/><Run Text="iPay"/></TextBlock>
-                                                    </StackPanel>
-                                                    <StackPanel>
-                                                        <Border Width="132" Height="132" CornerRadius="6" BorderBrush="#FFD0D7DE" BorderThickness="1" Background="#FFF6F8FA" Padding="6">
-                                                            <Image Source="wx.png" Stretch="Uniform"/>
-                                                        </Border>
-                                                        <TextBlock FontSize="12" Foreground="#FF1A7F37" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="SemiBold"><Run Text="微信"/><Run Language="zh-cn" Text="Wechat"/></TextBlock>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </StackPanel>
-
-                                            <!-- 分割线 -->
-                                            <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Background="#FFD0D7DE"/>
-
-                                            <!-- 社交媒体区域 -->
-                                            <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" VerticalAlignment="Center">
-                                                <TextBlock Text="感谢支持" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328" Margin="0,0,0,8"/>
-                                                <TextBlock Style="{StaticResource AboutBodyTextStyle}" Margin="0,0,0,16"><Run Text="如果您喜欢本程序，欢迎赞赏支持，金额不限。您的支持是本程序持续免费维护和改进的动力！"/></TextBlock>
-
-                                                <TextBlock Text="社交媒体" FontSize="13" FontWeight="SemiBold" Foreground="#FF656D76" Margin="0,0,0,7"/>
-
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <!-- 哔哩哔哩 -->
-                                                    <Button Style="{StaticResource AboutSocialButtonStyle}" Margin="0,0,6,0" ToolTip="哔哩哔哩：泡菜学不会" Tag="https://b23.tv/wk4Qp7a" Click="SocialMediaButton_Click">
-                                                        <svg:SvgViewbox Source="images/哔哩哔哩.svg" Width="24" Height="24"/>
-                                                    </Button>
-
-                                                    <!-- 酷安 -->
-                                                    <Button Style="{StaticResource AboutSocialButtonStyle}" Margin="0,0,6,0" ToolTip="酷安：泡菜学不会" Tag="http://www.coolapk.com/u/33872028" Click="SocialMediaButton_Click">
-                                                        <svg:SvgViewbox Source="images/酷安.svg" Width="24" Height="24"/>
-                                                    </Button>
-
-                                                    <!-- 抖音 -->
-                                                    <Button Style="{StaticResource AboutSocialButtonStyle}" Margin="0,0,6,0" ToolTip="抖音：泡菜学不会" Tag="https://v.douyin.com/QiMp0Hpcx9w/" Click="SocialMediaButton_Click">
-                                                        <svg:SvgViewbox Source="images/抖音.svg" Width="24" Height="24"/>
-                                                    </Button>
-
-                                                    <!-- GitHub -->
-                                                    <Button Style="{StaticResource AboutSocialButtonStyle}" Margin="0,0,6,0" ToolTip="GitHub：paocai" Tag="https://github.com/Smart-Paocai" Click="SocialMediaButton_Click">
-                                                        <svg:SvgViewbox Source="images/GitHub.svg" Width="24" Height="24"/>
-                                                    </Button>
-
-                                                    <!-- Telegram -->
-                                                    <Button Style="{StaticResource AboutSocialButtonStyle}" ToolTip="Telegram：violettoolbox" Tag="https://t.me/violettoolbox" Click="SocialMediaButton_Click">
-                                                        <svg:SvgViewbox Source="images/telegram.svg" Width="24" Height="24"/>
-                                                    </Button>
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
                                     <TextBlock Style="{StaticResource AboutSectionTitleStyle}"><Run Text="特别"/><Run Text="鸣谢以下成员对代码的贡献"/><Run Language="zh-cn" Text="（按加入时间排序）"/></TextBlock>
 
                                     <!-- 鸣谢开发成员 -->
@@ -8593,58 +8562,6 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- 赞助名单 -->
-                                    <TextBlock Text="赞助与支持" Style="{StaticResource AboutSectionTitleStyle}"/>
-                                    <Border Style="{StaticResource AboutCardStyle}">
-                                        <StackPanel>
-                                            <TextBlock Text="感谢以下用户的慷慨捐赠，你们的支持是工具持续免费维护的动力！" Style="{StaticResource AboutBodyTextStyle}" Margin="0,0,0,12"/>
-                                            <WrapPanel>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="白纸" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="波仔" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="𝗛𝗬𝗣𝗘𝗥" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="kh" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="老板来十斤爱情回家喂猪" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="林夕" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="落魄鱼" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="萌混果宫" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="匿名网友子旋" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="王小桃" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="小洺" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="云" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="曜日" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                                <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                    <TextBlock Text="月饼" Style="{StaticResource AboutTagTextStyle}"/>
-                                                </Border>
-                                            </WrapPanel>
-                                            <TextBlock Text="以及众多未留名的爱心网友，致以最诚挚的感谢！" FontSize="12" Foreground="#FF656D76" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-                                        </StackPanel>
-                                    </Border>
                                 </StackPanel>
                             </ScrollViewer>
                         </Grid>
@@ -10495,10 +10412,8 @@
                                 BorderThickness="0"
                                 Foreground="White"
                                 FontSize="12"
-                                Cursor="Hand"
                                 Padding="8,4"
-                                VerticalAlignment="Center"
-                                Click="JoinQQGroupButton_Click">
+                                VerticalAlignment="Center">
                                 <Button.Style>
                                     <Style TargetType="{x:Type Button}">
                                         <Setter Property="Template">
@@ -10512,14 +10427,6 @@
                                                             HorizontalAlignment="Center"
                                                             VerticalAlignment="Center" />
                                                     </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="#45A049" />
-                                                        </Trigger>
-                                                        <Trigger Property="IsPressed" Value="True">
-                                                            <Setter Property="Background" Value="#3D8B40" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
                                                 </ControlTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -10624,37 +10531,6 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
                         Margin="0,0,10,0">
-
-                            <!-- 服务器公告：有有效内容时显示，超长文案由代码自动横向播放 -->
-                            <Border x:Name="BroadcastNoticeHost"
-                                    Width="300"
-                                    Height="22"
-                                    Margin="0,0,12,0"
-                                    Padding="8,0"
-                                    VerticalAlignment="Center"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    ClipToBounds="True"
-                                    Cursor="Arrow"
-                                    Visibility="Collapsed"
-                                    MouseLeftButtonUp="BroadcastNoticeHost_MouseLeftButtonUp"
-                                    SizeChanged="BroadcastNoticeHost_SizeChanged">
-                                <Grid ClipToBounds="True">
-                                    <TextBlock x:Name="BroadcastNoticeTextBlock"
-                                               HorizontalAlignment="Left"
-                                               VerticalAlignment="Center"
-                                               FontSize="12"
-                                               FontWeight="Medium"
-                                               Foreground="#FF6D5C79"
-                                               CacheMode="BitmapCache"
-                                               TextOptions.TextFormattingMode="Display"
-                                               TextWrapping="NoWrap">
-                                        <TextBlock.RenderTransform>
-                                            <TranslateTransform />
-                                        </TextBlock.RenderTransform>
-                                    </TextBlock>
-                                </Grid>
-                            </Border>
 
                             <!-- CMD按钮 -->
                             <Button
@@ -10766,4 +10642,13 @@
             </Grid>
         </Border>
     </Viewbox>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Left" Width="6" HorizontalAlignment="Left" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Right" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch" Cursor="SizeWE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Top" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Top" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="100" Tag="Bottom" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Cursor="SizeNS" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopLeft" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="TopRight" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomLeft" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" DragDelta="ResizeThumb_DragDelta"/>
+    <Thumb Style="{StaticResource WindowResizeThumbStyle}" Panel.ZIndex="101" Tag="BottomRight" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" DragDelta="ResizeThumb_DragDelta"/>
+    </Grid>
 </Window>

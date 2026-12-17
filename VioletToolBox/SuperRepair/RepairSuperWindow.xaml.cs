@@ -482,16 +482,13 @@ public partial class RepairSuperWindow : Window
 
     private static string GetDefaultOutputPath(SuperPackageAnalysis analysis)
     {
-        string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        if (string.IsNullOrWhiteSpace(desktopPath))
-            throw new DirectoryNotFoundException("无法定位当前用户的桌面目录");
         string safeNvId = new string(analysis.Definition.NvId
             .Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_')
             .ToArray());
         if (string.IsNullOrWhiteSpace(safeNvId))
             throw new InvalidDataException("super_def 的 nv_id 无法用于镜像命名");
         return Path.Combine(
-            desktopPath,
+            PortablePaths.OutputRoot,
             "Violet_SuperFix",
             $"VioletFix_super.{safeNvId}.img");
     }

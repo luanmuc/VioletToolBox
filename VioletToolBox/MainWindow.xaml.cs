@@ -960,31 +960,24 @@ namespace WpfApp1
             UpdateAvbModeFileInputs();
             InitializeVioletDownload();
             
-            // 屏幕适配逻辑
-            double screenHeight = SystemParameters.WorkArea.Height;
-            double screenWidth = SystemParameters.WorkArea.Width;
-            
-            // 目标设计尺寸
-            double targetWidth = 1000;
-            double targetHeight = 800;
-
-            // 如果屏幕空间不足（高度不足800或宽度不足1000），则按比例缩小窗口
-            if (screenHeight < targetHeight || screenWidth < targetWidth)
+            // 屏幕适配逻辑：默认窗口比原版更大，同时保证完整落在工作区内并保持 5:4 比例
+            Rect workArea = SystemParameters.WorkArea;
+            double maxWidth = Math.Max(MinWidth, workArea.Width - 16);
+            double maxHeight = Math.Max(MinHeight, workArea.Height - 16);
+            double desiredWidth = 1200;
+            double desiredHeight = desiredWidth / WindowAspectRatio;
+            double fitScale = Math.Min(1.0, Math.Min(maxWidth / desiredWidth, maxHeight / desiredHeight));
+            double initialWidth = Math.Max(MinWidth, desiredWidth * fitScale);
+            if (initialWidth > maxWidth && workArea.Width - 16 >= MinWidth)
             {
-                // 计算需要的缩放比例，取较小值以确保完全放入屏幕
-                // 留出一点边距（95%）
-                double ratioH = screenHeight / targetHeight;
-                double ratioW = screenWidth / targetWidth;
-                double ratio = Math.Min(ratioH, ratioW) * 0.95;
-
-                this.Width = targetWidth * ratio;
-                this.Height = targetHeight * ratio;
+                initialWidth = maxWidth;
             }
-            else
+            this.Width = initialWidth;
+            this.Height = initialWidth / WindowAspectRatio;
+            if (this.Height > workArea.Height)
             {
-                // 屏幕够大，使用标准尺寸
-                this.Width = targetWidth;
-                this.Height = targetHeight;
+                this.Height = Math.Max(MinHeight, workArea.Height - 16);
+                this.Width = this.Height * WindowAspectRatio;
             }
             
             // 确保窗口居中
@@ -1077,7 +1070,6 @@ namespace WpfApp1
             _storageTimer.Tick += async (s, e) => await RefreshStorageMemoryAsync(true);
             _storageTimer.Start();
             this.Loaded += async (s, e) => await RefreshStorageMemoryAsync();
-            this.Loaded += async (s, e) => await InitializeBroadcastNoticesAsync();
             this.Loaded += MainWindow_Loaded;
             this.Activated += (s, e) => ClearScrcpyWindowTopMost();
             this.LocationChanged += (s, e) => UpdateScrcpyControlBarPosition();
@@ -1679,12 +1671,151 @@ namespace WpfApp1
             await CheckDeviceStatus(waitForCurrentDetection: true);
         }
 
+        private const double WindowAspectRatio = 1000.0 / 800.0;
+        private bool _isFillMaximized;
+        private Rect _restoreBoundsBeforeMaximize;
+
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left)
+            if (e.ChangedButton != MouseButton.Left)
             {
-                this.DragMove();
+                return;
             }
+
+            if (e.ClickCount == 2)
+            {
+                ToggleFillMaximize();
+                return;
+            }
+
+            this.DragMove();
+        }
+
+        private void ResizeThumb_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.Primitives.Thumb thumb || thumb.Tag is not string tag)
+            {
+                return;
+            }
+
+            if (WindowState != WindowState.Normal)
+            {
+                return;
+            }
+
+            double currentWidth = ActualWidth > 0 ? ActualWidth : Width;
+            double currentHeight = ActualHeight > 0 ? ActualHeight : Height;
+            if (double.IsNaN(currentWidth) || currentWidth <= 0 || double.IsNaN(currentHeight) || currentHeight <= 0)
+            {
+                return;
+            }
+
+            bool isLeft = tag.Contains("Left");
+            bool isRight = tag.Contains("Right");
+            bool isTop = tag.Contains("Top");
+            bool isBottom = tag.Contains("Bottom");
+            double signedDx = isRight ? e.HorizontalChange : (isLeft ? -e.HorizontalChange : 0);
+            double signedDy = isBottom ? e.VerticalChange : (isTop ? -e.VerticalChange : 0);
+
+            double newWidth;
+            if (isLeft || isRight)
+            {
+                if (isTop || isBottom)
+                {
+                    double scaleX = (currentWidth + signedDx) / currentWidth;
+                    double scaleY = (currentHeight + signedDy) / currentHeight;
+                    newWidth = Math.Abs(scaleX - 1) >= Math.Abs(scaleY - 1)
+                        ? currentWidth + signedDx
+                        : (currentHeight + signedDy) * WindowAspectRatio;
+                }
+                else
+                {
+                    newWidth = currentWidth + signedDx;
+                }
+            }
+            else if (isTop || isBottom)
+            {
+                newWidth = (currentHeight + signedDy) * WindowAspectRatio;
+            }
+            else
+            {
+                return;
+            }
+
+            newWidth = Math.Max(newWidth, Math.Max(MinWidth, 1));
+            double newHeight = newWidth / WindowAspectRatio;
+
+            double newLeft = Left;
+            double newTop = Top;
+            if (isLeft)
+            {
+                newLeft += currentWidth - newWidth;
+            }
+            if (isTop)
+            {
+                newTop += currentHeight - newHeight;
+            }
+
+            _isFillMaximized = false;
+            UpdateMaximizeButtonIcon();
+            Left = newLeft;
+            Top = newTop;
+            Width = newWidth;
+            Height = newHeight;
+        }
+
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+        {
+            ToggleFillMaximize();
+        }
+
+        private void ToggleFillMaximize()
+        {
+            if (_isFillMaximized)
+            {
+                double restoreWidth = Math.Max(MinWidth, _restoreBoundsBeforeMaximize.Width);
+                double restoreHeight = Math.Max(MinHeight, _restoreBoundsBeforeMaximize.Height);
+                Left = _restoreBoundsBeforeMaximize.Left;
+                Top = _restoreBoundsBeforeMaximize.Top;
+                Width = restoreWidth;
+                Height = restoreHeight;
+                _isFillMaximized = false;
+            }
+            else
+            {
+                _restoreBoundsBeforeMaximize = new Rect(Left, Top, Width, Height);
+                Rect workArea = SystemParameters.WorkArea;
+                const double margin = 8;
+                double availableWidth = Math.Max(MinWidth, workArea.Width - margin * 2);
+                double availableHeight = Math.Max(MinHeight, workArea.Height - margin * 2);
+                double newWidth = Math.Min(availableWidth, availableHeight * WindowAspectRatio);
+                double newHeight = newWidth / WindowAspectRatio;
+                if (newHeight > availableHeight)
+                {
+                    newHeight = availableHeight;
+                    newWidth = newHeight * WindowAspectRatio;
+                }
+
+                Left = workArea.Left + (workArea.Width - newWidth) / 2;
+                Top = workArea.Top + (workArea.Height - newHeight) / 2;
+                Width = newWidth;
+                Height = newHeight;
+                _isFillMaximized = true;
+            }
+
+            UpdateMaximizeButtonIcon();
+        }
+
+        private void UpdateMaximizeButtonIcon()
+        {
+            if (MaximizeIconPath == null)
+            {
+                return;
+            }
+
+            MaximizeIconPath.Data = Geometry.Parse(_isFillMaximized
+                ? "M2,0 H12 V10 H10 M0,2 H10 V12 H0 Z"
+                : "M0,0 H12 V12 H0 Z");
         }
 
         private async void CloseButton_Click(object sender, RoutedEventArgs e)
@@ -1785,8 +1916,8 @@ namespace WpfApp1
                 // 额外等待确保进程完全终止
                 await Task.Delay(1000);
                 
-                // 删除桌面上的Smart Tool Download文件夹
-                string downloadPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "Smart Tool Download");
+                // 删除程序目录内的 Smart Tool Download 文件夹
+                string downloadPath = System.IO.Path.Combine(PortablePaths.DownloadRoot, "Smart Tool Download");
                 if (System.IO.Directory.Exists(downloadPath))
                 {
                     System.IO.Directory.Delete(downloadPath, true);
@@ -2305,8 +2436,7 @@ namespace WpfApp1
                     return;
                 }
 
-                var desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                var outputDir = System.IO.Path.Combine(desktop, "SmartTool_GKI");
+                var outputDir = System.IO.Path.Combine(PortablePaths.OutputRoot, "SmartTool_GKI");
                 // Each build owns its directory; stale images/kernels must not be reused.
                 var workDir = System.IO.Path.Combine(outputDir, "build-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(workDir);
@@ -2550,8 +2680,7 @@ namespace WpfApp1
                 string magiskPath = selectedManagerPath;
                 if (isAlpha && downloadManager)
                 {
-                    string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                    managerTmpRoot = IOPath.Combine(desktop, "VioletTmp");
+                    managerTmpRoot = IOPath.Combine(PortablePaths.TempRoot, "VioletTmp");
                     createdManagerTmpRoot = !Directory.Exists(managerTmpRoot);
                     managerWorkDirectory = IOPath.Combine(managerTmpRoot, "OfflinePatch_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
                     Directory.CreateDirectory(managerWorkDirectory);
@@ -2566,8 +2695,8 @@ namespace WpfApp1
                         System.Threading.CancellationToken.None);
                     AppendAutorootLog($"{manager.DisplayName} 下载完成", "green");
                 }
-                // 修改输出路径为桌面，统一输出到桌面
-                string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                // 修改输出路径为程序目录内的 output 文件夹
+                string desktopPath = PortablePaths.OutputRoot;
                 string suffix = isAlpha
                     ? "_patched"
                     : string.Equals(patchScheme, "APatch", StringComparison.OrdinalIgnoreCase)
@@ -2788,7 +2917,7 @@ namespace WpfApp1
                 
                 // 如果桌面没有文件，则在程序目录中搜索
                 string sourcePattern = fileType == "boot.img" ? "*boot*patched*.img" : "*init*boot*patched*.img";
-                string[] files = Directory.GetFiles(Environment.CurrentDirectory, sourcePattern, SearchOption.AllDirectories);
+                string[] files = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, sourcePattern, SearchOption.AllDirectories);
                 
                 if (files.Length > 0)
                 {
@@ -2799,7 +2928,7 @@ namespace WpfApp1
                 else
                 {
                     // 尝试更宽泛的搜索模式
-                    string[] allImgFiles = Directory.GetFiles(Environment.CurrentDirectory, "*.img", SearchOption.AllDirectories);
+                    string[] allImgFiles = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.img", SearchOption.AllDirectories);
                     var patchedFiles = allImgFiles.Where(f => 
                         IOPath.GetFileName(f).ToLower().Contains("patch") && 
                         (IOPath.GetFileName(f).ToLower().Contains("boot") || IOPath.GetFileName(f).ToLower().Contains("init"))
@@ -3352,14 +3481,8 @@ namespace WpfApp1
 
         private static AvbOutputSelection CreateAvbOutputSelection(AvbSelection selection)
         {
-            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            if (string.IsNullOrWhiteSpace(desktop))
-            {
-                throw new DirectoryNotFoundException("无法获取桌面目录。");
-            }
-
             var outputDirectory = Path.Combine(
-                desktop,
+                PortablePaths.OutputRoot,
                 "VioletToolAVB_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture));
             Directory.CreateDirectory(outputDirectory);
 
@@ -6628,24 +6751,6 @@ namespace WpfApp1
             }
         }
 
-        private void JoinQQGroupButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                string qqGroupUrl = "https://qun.qq.com/universal-share/share?ac=1&authKey=0%2FYo9g8At%2BoIzEUeWHD8tfpvheTN1pl0WOB3d1%2F8s44oY8R46Dh1pqutgsCRujMC&busi_data=eyJncm91cENvZGUiOiIxNTk5NzI5NTMiLCJ0b2tlbiI6Ikptcnkrb1ZONUhxQXJzQitjVHNZMGRQZVJJM29sMmdZNXJpcXZJc21ZRU9qZHorNUE1V0owQ2E2ZXZwSU9ieDQiLCJ1aW4iOiIxMjI3MzYzMzQyIn0%3D&data=XJNVJexYjP62pdpl2XDhWErxIhCBqYk2NE3CSNiRmZy5v9PcLijj2T86aWtX5Wf8FRXlb4ma8yEnVOkzVIkjYw&svctype=4&tempid=h5_group_info";
-                
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = qqGroupUrl,
-                    UseShellExecute = true
-                };
-                Process.Start(startInfo);
-            }
-            catch (Exception ex)
-            {
-                ShowMessage($"打开QQ群链接失败: {ex.Message}");
-            }
-        }
 
         private async void FixAdbButton_Click(object sender, RoutedEventArgs e)
         {
@@ -13951,24 +14056,6 @@ if (startXiaomiFlashButton != null)
     // CPU代号到名称的映射方法
 public partial class MainWindow : Window
     {
-        private void SocialMediaButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is System.Windows.Controls.Button button && button.Tag is string url)
-            {
-                try
-                {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = url,
-                        UseShellExecute = true
-                    });
-                }
-                catch (Exception ex)
-                {
-                    System.Windows.MessageBox.Show($"无法打开链接：{ex.Message}");
-                }
-            }
-        }
     private string GetCpuNameByCode(string cpuCode)
     {
         if (string.IsNullOrEmpty(cpuCode) || cpuCode == "--" || cpuCode == "--")
@@ -17515,7 +17602,7 @@ public partial class MainWindow : Window
 
             string outputDirectory =
                 Path.GetDirectoryName(_selectedOfpSuperSegments[0])
-                ?? Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                ?? PortablePaths.OutputRoot;
             string outputPath = Path.Combine(outputDirectory, "super_merged.img");
 
             if (File.Exists(outputPath))
@@ -18045,7 +18132,7 @@ public partial class MainWindow : Window
                     }
                     return;
                 }
-                string defaultDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                string defaultDir = PortablePaths.OutputRoot;
                 var sfd = new Microsoft.Win32.SaveFileDialog
                 {
                     Title = "选择保存路径",
@@ -18178,7 +18265,7 @@ public partial class MainWindow : Window
                     }
                     return;
                 }
-                string defaultDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                string defaultDir = PortablePaths.OutputRoot;
                 var sfd = new Microsoft.Win32.SaveFileDialog
                 {
                     Title = "选择保存路径",
@@ -20288,68 +20375,8 @@ public partial class MainWindow : Window
             // 可以在这里添加需要的功能，比如显示状态信息等
         }
 
-        private void BilibiliButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                // 使用默认浏览器打开哔哩哔哩链接
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "https://b23.tv/wk4Qp7a",
-                    UseShellExecute = true
-                });
-                
-                // 添加日志消息
-                AddLogMessage("系统", "已打开哔哩哔哩主页");
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                AddLogMessage("错误", $"打开哔哩哔哩链接失败: {ex.Message}");
-            }
-        }
 
-        private void CoolApkButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                // 使用默认浏览器打开酷安链接
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "http://www.coolapk.com/u/33872028",
-                    UseShellExecute = true
-                });
-                
-                // 添加日志消息
-                AddLogMessage("系统", "已打开酷安主页");
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                AddLogMessage("错误", $"打开酷安链接失败: {ex.Message}");
-            }
-        }
 
-        private void GitHubButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                // 使用默认浏览器打开GitHub链接
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "https://github.com/Smart-Paocai/SmartTool",
-                    UseShellExecute = true
-                });
-                
-                // 添加日志消息
-                AddLogMessage("系统", "已打开GitHub仓库");
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                AddLogMessage("错误", $"打开GitHub链接失败: {ex.Message}");
-            }
-        }
 
         private void RefreshDeviceButton_Click(object sender, RoutedEventArgs e)
         {
@@ -20472,7 +20499,7 @@ public partial class MainWindow : Window
             magiskbootPath = IOPath.Combine(appDir, "magiskboot.exe");
 
             // 创建临时目录
-            tempDir = IOPath.Combine(IOPath.GetTempPath(), "AutoRoot_" + Guid.NewGuid().ToString("N")[..8]);
+            tempDir = IOPath.Combine(PortablePaths.TempRoot, "AutoRoot_" + Guid.NewGuid().ToString("N")[..8]);
             Directory.CreateDirectory(tempDir);
 
             // 检查magiskboot.exe是否存在
@@ -21600,8 +21627,7 @@ public partial class MainWindow : Window
                         try
                         {
                             AppendSuperLog("=== 开始过滤多余 XML 文件 ===");
-                            string desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                            string targetDir = System.IO.Path.Combine(desktopDir, "擦除与重构LUN");
+                            string targetDir = System.IO.Path.Combine(PortablePaths.OutputRoot, "擦除与重构LUN");
                             if (!Directory.Exists(targetDir))
                             {
                                 Directory.CreateDirectory(targetDir);

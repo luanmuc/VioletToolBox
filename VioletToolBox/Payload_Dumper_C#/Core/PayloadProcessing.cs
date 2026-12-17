@@ -67,7 +67,8 @@ public static class PayloadProcessing
             log?.Invoke($"正在从 ZIP 解压 payload.bin ({ToReadableSize(totalSize)})，可能需要几分钟...");
             progress?.Report(0);
 
-            string tempPath = Path.Combine(System.IO.Path.GetTempPath(), $"payload_{Guid.NewGuid():N}.bin");
+            string tempPath = Path.Combine(AppContext.BaseDirectory, "Data", "temp", $"payload_{Guid.NewGuid():N}.bin");
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath)!);
             var buffer = ArrayPool<byte>.Shared.Rent(1 << 20);
             try
             {

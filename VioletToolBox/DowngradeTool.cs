@@ -935,7 +935,7 @@ rwIDAQAB
         public async Task RunAsync(DowngradeOptions options)
         {
             string downloadDir = string.IsNullOrWhiteSpace(options.DownloadDir) 
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "ColorOSData") 
+                ? Path.Combine(PortablePaths.DownloadRoot, "ColorOSData") 
                 : options.DownloadDir;
             
             string serial = GetSerialFromPhone();

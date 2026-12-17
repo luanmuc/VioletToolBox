@@ -5835,10 +5835,8 @@ namespace WpfApp1
                 {
                     try
                     {
-                        // 获取桌面路径
-                        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                        string downloadsPath = Path.Combine(userProfile, "Downloads");
-                        if (!Directory.Exists(downloadsPath)) Directory.CreateDirectory(downloadsPath);
+                        // 保存到程序目录内的日志文件夹
+                        string downloadsPath = PortablePaths.LogRoot;
                         
                         // 生成带时间戳的文件名
                         string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
@@ -5880,10 +5878,8 @@ namespace WpfApp1
                 {
                     try
                     {
-                        // 获取下载目录路径
-                        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                        string downloadsPath = Path.Combine(userProfile, "Downloads");
-                        if (!Directory.Exists(downloadsPath)) Directory.CreateDirectory(downloadsPath);
+                        // 保存到程序目录内的日志文件夹
+                        string downloadsPath = PortablePaths.LogRoot;
                         
                         // 生成带时间戳的文件名
                         string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
@@ -6722,15 +6718,14 @@ namespace WpfApp1
                 // 检查是否选择了"高通修复FastbootD关键分区"
                 if (partitionName == "高通修复FastbootD关键分区")
                 {
-                    // 自动在桌面创建Smart Tool Download文件夹
-                    string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                    selectedOutputPath = Path.Combine(desktopPath, "Smart Tool Download");
+                    // 自动在程序目录的下载文件夹中创建 Smart Tool Download
+                    selectedOutputPath = Path.Combine(PortablePaths.DownloadRoot, "Smart Tool Download");
                     
                     // 确保文件夹存在
                     if (!Directory.Exists(selectedOutputPath))
                     {
                         Directory.CreateDirectory(selectedOutputPath);
-                        AppendOugaFlashParagraphLog("已在桌面创建Smart Tool Download文件夹", "Green");
+                        AppendOugaFlashParagraphLog("已在程序目录创建Smart Tool Download文件夹", "Green");
                     }
                     else
                     {
@@ -6770,15 +6765,14 @@ namespace WpfApp1
                 // 检查是否选择了"联发科修复FastbootD关键分区"
                 if (partitionName == "联发科修复FastbootD关键分区")
                 {
-                    // 自动在桌面创建Smart Tool Download文件夹
-                    string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                    selectedOutputPath = Path.Combine(desktopPath, "Smart Tool Download");
+                    // 自动在程序目录的下载文件夹中创建 Smart Tool Download
+                    selectedOutputPath = Path.Combine(PortablePaths.DownloadRoot, "Smart Tool Download");
                     
                     // 确保文件夹存在
                     if (!Directory.Exists(selectedOutputPath))
                     {
                         Directory.CreateDirectory(selectedOutputPath);
-                        AppendOugaFlashParagraphLog("已在桌面创建Smart Tool Download文件夹", "Green");
+                        AppendOugaFlashParagraphLog("已在程序目录创建Smart Tool Download文件夹", "Green");
                     }
                     else
                     {

@@ -670,7 +670,7 @@ namespace WpfApp1
                 var itemType = _currentMode == "photos" ? "图片" : "视频";
                 fbd.Description = $"请选择{itemType}保存位置";
                 fbd.ShowNewFolderButton = true;
-                fbd.SelectedPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                fbd.SelectedPath = PortablePaths.BackupRoot;
 
                 if (fbd.ShowDialog() == WinFormsDialogResult.OK)
                 {
@@ -971,7 +971,7 @@ namespace WpfApp1
             {
                 ofd.Title = "选择要恢复的通讯录文件";
                 ofd.Filter = "VCF 文件 (*.vcf)|*.vcf|所有文件 (*.*)|*.*";
-                ofd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + "\\Downloads";
+                ofd.InitialDirectory = PortablePaths.BackupRoot;
 
                 if (ofd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
@@ -1398,7 +1398,7 @@ namespace WpfApp1
                 sfd.Title = "选择通讯录保存位置";
                 sfd.Filter = "VCF 文件 (*.vcf)|*.vcf";
                 sfd.FileName = "contacts.vcf";
-                sfd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + "\\Downloads";
+                sfd.InitialDirectory = PortablePaths.BackupRoot;
 
                 if (sfd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
@@ -1546,7 +1546,7 @@ namespace WpfApp1
                 }
 
                 // 将VCF内容写入手机（使用UTF-8编码避免中文乱码）
-                var tempFile = Path.GetTempFileName();
+                var tempFile = PortablePaths.NewTempFile(".vcf");
                 File.WriteAllText(tempFile, vcfContent.ToString(), System.Text.Encoding.UTF8);
 
                 var pushProcess = new Process

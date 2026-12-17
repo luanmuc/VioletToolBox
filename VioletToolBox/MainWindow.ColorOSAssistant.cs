@@ -105,15 +105,7 @@ namespace WpfApp1
             if (txtDownloadDir == null || !string.IsNullOrWhiteSpace(txtDownloadDir.Text))
                 return;
 
-            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            if (string.IsNullOrWhiteSpace(desktopPath))
-            {
-                desktopPath = IOPath.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                    "Desktop");
-            }
-
-            txtDownloadDir.Text = desktopPath;
+            txtDownloadDir.Text = PortablePaths.DownloadRoot;
         }
 
         private void LogColorOSMessage(string message)

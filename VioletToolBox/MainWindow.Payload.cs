@@ -488,7 +488,7 @@ namespace WpfApp1
                 string outDir = OutputDirTextBox.Text?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(outDir) || outDir.Contains("请选择", StringComparison.OrdinalIgnoreCase))
                 {
-                    outDir = Path.Combine(Environment.CurrentDirectory, "output");
+                    outDir = PortablePaths.OutputRoot;
                     OutputDirTextBox.Text = outDir;
                 }
 
@@ -926,7 +926,7 @@ namespace WpfApp1
             string[] roots =
             [
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tmp", "log"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VioletTool", "log")
+                PortablePaths.LogRoot
             ];
 
             lock (PayloadErrorLogLock)

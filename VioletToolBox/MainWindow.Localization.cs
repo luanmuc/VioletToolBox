@@ -96,8 +96,6 @@ namespace WpfApp1
                 ["已关闭"] = "Disabled",
                 ["单击复制"] = "Click to copy",
                 ["开启后持续检测 ADB 与 Fastboot 设备"] = "Continuously detect ADB and Fastboot devices",
-                ["广告位招租"] = "Advertise Here",
-                ["点击打开链接"] = "Click to open link",
                 ["版本信息"] = "Build Info",
                 ["电池温度"] = "Battery Temp",
                 ["电量"] = "Battery Level",
@@ -236,12 +234,8 @@ namespace WpfApp1
 
                 // About and common actions
                 ["项目作者"] = "Author",
-                ["支持开发者"] = "Support Development",
-                ["感谢支持"] = "Thank You",
-                ["社交媒体"] = "Social Media",
                 ["技术栈与开源致谢"] = "Technology & Open-source Credits",
                 ["核心开发环境"] = "Core Development Stack",
-                ["赞助与支持"] = "Sponsors",
                 ["品牌："] = "Brand:",
                 ["系列："] = "Series:",
                 ["机型："] = "Model:",
@@ -436,7 +430,6 @@ namespace WpfApp1
                 ["推送卡刷包"] = "Push OTA Package",
                 ["脱机修补 & 全自动ROOT"] = "Offline Patching & Automatic ROOT",
                 ["网络调试端口："] = "Wireless Debugging Port:",
-                ["微信"] = "WeChat",
                 ["文件"] = "File",
                 ["文件存放"] = "File Storage",
                 ["文件大小"] = "File Size",
@@ -550,8 +543,6 @@ namespace WpfApp1
                 ["已关闭"] = "無効",
                 ["单击复制"] = "クリックでコピー",
                 ["开启后持续检测 ADB 与 Fastboot 设备"] = "ADB と Fastboot デバイスを常時検出します",
-                ["广告位招租"] = "広告掲載募集中",
-                ["点击打开链接"] = "クリックでリンクを開く",
                 ["版本信息"] = "ビルド情報",
                 ["电池温度"] = "バッテリー温度",
                 ["电量"] = "バッテリー残量",
@@ -690,12 +681,8 @@ namespace WpfApp1
 
                 // About and common actions
                 ["项目作者"] = "作者",
-                ["支持开发者"] = "開発を支援",
-                ["感谢支持"] = "ありがとうございます",
-                ["社交媒体"] = "SNS",
                 ["技术栈与开源致谢"] = "技術スタックと OSS クレジット",
                 ["核心开发环境"] = "開発環境",
-                ["赞助与支持"] = "スポンサー",
                 ["品牌："] = "ブランド:",
                 ["系列："] = "シリーズ:",
                 ["机型："] = "機種:",
@@ -890,7 +877,6 @@ namespace WpfApp1
                 ["推送卡刷包"] = "OTA パッケージを転送",
                 ["脱机修补 & 全自动ROOT"] = "オフラインパッチ & 自動 ROOT",
                 ["网络调试端口："] = "ワイヤレスデバッグポート:",
-                ["微信"] = "WeChat",
                 ["文件"] = "ファイル",
                 ["文件存放"] = "ファイル保存先",
                 ["文件大小"] = "ファイルサイズ",
@@ -928,9 +914,6 @@ namespace WpfApp1
                 [" 📷\n图片"] = " 📷\n写真",
                 [" 🎬\n视频"] = " 🎬\n動画",
                 ["  📞\n通讯录"] = "  📞\n連絡先",
-                ["哔哩哔哩：泡菜学不会"] = "bilibili：泡菜学不会",
-                ["酷安：泡菜学不会"] = "Coolapk：泡菜学不会",
-                ["抖音：泡菜学不会"] = "Douyin：泡菜学不会",
                 // Remaining captions, instructions and safety messages in MainWindow.xaml.
                 ["USB3.0补丁"] = "USB 3.0 パッチ",
                 ["以管理员权限运行 USB 3.0 兼容性补丁"] = "管理者権限で USB 3.0 互換性パッチを実行",
@@ -1019,11 +1002,6 @@ namespace WpfApp1
                 ["准备就绪"] = "準備完了",
                 ["正在检测设备..."] = "端末を検出中...",
                 ["该项目由哔哩哔哩UP主”泡菜学不会“开发，开发此项目希望能为安卓玩机生态贡献自己的一份力量。"] = "bilibili の「泡菜学不会」が開発しています。Android 端末のカスタマイズを楽しむコミュニティへの貢献を目指しています。",
-                ["支付宝"] = "Alipay",
-                ["如果您喜欢本程序，欢迎赞赏支持，金额不限。您的支持是本程序持续免费维护和改进的动力！"] = "このアプリを気に入っていただけたら、ご支援をお願いします。金額は問いません。皆さまの支援が、無料での保守と改善を続ける力になります。",
-                ["虚位以待..."] = "参加者募集中...",
-                ["感谢以下用户的慷慨捐赠，你们的支持是工具持续免费维护的动力！"] = "ご寄付いただいた皆さまに感謝します。皆さまの支援が無料での保守を支えています！",
-                ["以及众多未留名的爱心网友，致以最诚挚的感谢！"] = "お名前を公表されていない支援者の皆さまにも、心より感謝します！",
                 ["应用列表"] = "アプリ一覧",
                 ["仅"] = "のみ",
                 ["用户应用"] = "ユーザーアプリ",
@@ -1105,10 +1083,7 @@ namespace WpfApp1
         }
 
         private static string LanguagePreferencePath =>
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "VioletTool",
-                "ui-language.txt");
+            Path.Combine(PortablePaths.DataRoot, "ui-language.txt");
 
         // Maps a UI language to the culture used for culture-sensitive formatting.
         private static string CultureNameFor(UiLanguage language) => language switch
@@ -1502,15 +1477,6 @@ namespace WpfApp1
             RefreshDynamicTextBlock(ABPartitionText);
             RefreshDynamicTextBlock(SelinuxStatusText);
             RefreshDynamicTextBlock(BottomConnectionTypeText);
-            RefreshDynamicTextBlock(BroadcastNoticeTextBlock);
-
-            if (_activeBroadcastNotice != null)
-            {
-                string localizedNotice = LocalizeUiText(_activeBroadcastNotice.Text);
-                BroadcastNoticeHost.ToolTip = _activeBroadcastNotice.Url == null
-                    ? localizedNotice
-                    : $"{localizedNotice}\n{LocalizeUiText("点击打开链接")}";
-            }
         }
 
         private void RefreshDynamicTextBlock(TextBlock? textBlock)

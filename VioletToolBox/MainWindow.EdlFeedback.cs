@@ -146,32 +146,6 @@ namespace WpfApp1
             testingOptions.Children.Add(willingToTestRadioButton);
             testingOptions.Children.Add(unwillingToTestRadioButton);
 
-            var contactBorder = new Border
-            {
-                Visibility = Visibility.Collapsed,
-                Margin = new Thickness(0, 0, 0, 0),
-                Padding = new Thickness(10, 8, 10, 8),
-                Background = new SolidColorBrush(WpfColor.FromRgb(249, 243, 253)),
-                BorderBrush = new SolidColorBrush(WpfColor.FromRgb(222, 190, 239)),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(4),
-                Child = new TextBlock
-                {
-                    Text = "请加作者QQ：1227363342",
-                    FontSize = 13,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = new SolidColorBrush(WpfColor.FromRgb(128, 0, 128))
-                }
-            };
-            Grid.SetRow(contactBorder, 8);
-            Grid.SetColumn(contactBorder, 1);
-            form.Children.Add(contactBorder);
-
-            willingToTestRadioButton.Checked += (_, _) =>
-                contactBorder.Visibility = Visibility.Visible;
-            unwillingToTestRadioButton.Checked += (_, _) =>
-                contactBorder.Visibility = Visibility.Collapsed;
-
             AddEdlFeedbackField(form, 10, "反馈内容", feedbackTextBox, true);
             Grid.SetRowSpan(feedbackTextBox, 2);
 
@@ -472,8 +446,6 @@ namespace WpfApp1
                 (string.IsNullOrWhiteSpace(systemVersion) ? "未填写" : systemVersion));
             result.AppendLine("是否愿意参与测试: " +
                 (willingToTest ? "愿意测试" : "我不愿意测试"));
-            if (willingToTest)
-                result.AppendLine("测试联系方式: 请加作者QQ：1227363342");
             result.AppendLine();
             result.AppendLine("反馈内容:");
             result.AppendLine(feedback);
@@ -492,8 +464,7 @@ namespace WpfApp1
                     $"工单日志超过 {EdlBugFeedbackMaxBytes / 1024 / 1024} MB，无法上传");
 
             string snapshotDirectory = Path.Combine(
-                Path.GetTempPath(),
-                "VioletTool",
+                PortablePaths.TempRoot,
                 "edl-feedback",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(snapshotDirectory);

@@ -91,7 +91,7 @@ public sealed class CloudSuperPackageService
         ZipStoredEntryLocator.ZipEntryInfo versionInfoEntry = versionInfoEntries[0];
 
         string workingDirectory = Path.Combine(
-            Path.GetTempPath(),
+            PortablePaths.TempRoot,
             "Violet_SuperFix",
             "cloud",
             Guid.NewGuid().ToString("N"));

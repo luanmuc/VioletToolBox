@@ -275,7 +275,7 @@ namespace Payload_Dumper_C_
                 string outDir = OutputDirTextBox.Text?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(outDir) || outDir.Contains("请选择", StringComparison.OrdinalIgnoreCase))
                 {
-                    outDir = Path.Combine(Environment.CurrentDirectory, "output");
+                    outDir = Path.Combine(AppContext.BaseDirectory, "Data", "output");
                     OutputDirTextBox.Text = outDir;
                 }
 
@@ -328,7 +328,7 @@ namespace Payload_Dumper_C_
                 string outDir = OutputDirTextBox.Text?.Trim() ?? "";
                 if (string.IsNullOrWhiteSpace(outDir) || outDir.Contains("请选择", StringComparison.OrdinalIgnoreCase))
                 {
-                    outDir = Path.Combine(Environment.CurrentDirectory, "output");
+                    outDir = Path.Combine(AppContext.BaseDirectory, "Data", "output");
                     OutputDirTextBox.Text = outDir;
                 }
 

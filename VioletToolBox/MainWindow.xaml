@@ -3406,7 +3406,17 @@
 
                                     <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource BasicFlashCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource BasicFlashTitleStyle}" Text="常规镜像刷入"/>
+                                            <Grid>
+                                                <TextBlock Style="{StaticResource BasicFlashTitleStyle}" Text="常规镜像刷入" HorizontalAlignment="Left"/>
+                                                <CheckBox x:Name="TemporaryBootCheckBox"
+                                                          Content="临时启动（不写入分区）"
+                                                          Style="{StaticResource BasicFlashOptionCheckBoxStyle}"
+                                                          HorizontalAlignment="Right"
+                                                          Margin="0"
+                                                          Checked="TemporaryBootCheckBox_Changed"
+                                                          Unchecked="TemporaryBootCheckBox_Changed"
+                                                          ToolTip="使用 fastboot boot 临时启动镜像，不写入分区，重启后恢复原系统；启动前会自动检查镜像类型和设备分区布局（recovery/init_boot/vendor_boot 等）"/>
+                                            </Grid>
                                             <Grid Margin="0,12,0,0">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="160"/>
@@ -3483,7 +3493,7 @@
                                                     Style="{StaticResource BasicFlashAccentButtonStyle}">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <svg:SvgViewbox Source="images/闪电2.svg" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="开始刷入" VerticalAlignment="Center" Foreground="White" FontSize="14"/>
+                                                        <TextBlock x:Name="FlashBootButtonText" Text="开始刷入" VerticalAlignment="Center" Foreground="White" FontSize="14"/>
                                                     </StackPanel>
                                                 </Button>
                                             </Grid>

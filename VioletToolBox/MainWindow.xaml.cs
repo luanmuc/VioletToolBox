@@ -9545,6 +9545,256 @@ namespace WpfApp1
             // Boot文件路径文本框内容变化事件处理
         }
 
+        private bool _autoRebootBeforeTemporaryBoot = true;
+
+        private void TemporaryBootCheckBox_Changed(object sender, RoutedEventArgs e)
+        {
+            if (TemporaryBootCheckBox == null || AutoRebootCheckBox == null ||
+                PartitionComboBox == null || FlashBootButtonText == null)
+            {
+                return;
+            }
+
+            bool isTemporaryBoot = TemporaryBootCheckBox.IsChecked == true;
+            if (isTemporaryBoot)
+            {
+                _autoRebootBeforeTemporaryBoot = AutoRebootCheckBox.IsChecked == true;
+                AutoRebootCheckBox.IsChecked = false;
+                AutoRebootCheckBox.IsEnabled = false;
+                PartitionComboBox.IsEnabled = false;
+                PartitionComboBox.ToolTip = "临时启动直接启动所选镜像文件，无需指定目标分区";
+            }
+            else
+            {
+                AutoRebootCheckBox.IsEnabled = true;
+                AutoRebootCheckBox.IsChecked = _autoRebootBeforeTemporaryBoot;
+                PartitionComboBox.IsEnabled = true;
+                PartitionComboBox.ToolTip = null;
+            }
+
+            FlashBootButtonText.Text = isTemporaryBoot ? "临时启动" : "开始刷入";
+        }
+
+        private enum TemporaryBootImageKind
+        {
+            Unknown,
+            AndroidBoot,
+            InitBoot,
+            VendorBoot
+        }
+
+        private static TemporaryBootImageKind InspectTemporaryBootImage(
+            string filePath,
+            out string detail,
+            out uint kernelSize,
+            out uint ramdiskSize)
+        {
+            kernelSize = 0;
+            ramdiskSize = 0;
+
+            try
+            {
+                byte[] header = new byte[64];
+                int bytesRead;
+                using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    bytesRead = stream.Read(header, 0, header.Length);
+                }
+
+                if (bytesRead < 44)
+                {
+                    detail = "文件过小，不是有效的 Android boot 镜像";
+                    return TemporaryBootImageKind.Unknown;
+                }
+
+                string magic = Encoding.ASCII.GetString(header, 0, 8);
+                if (magic.StartsWith("VNDRBOOT", StringComparison.Ordinal))
+                {
+                    detail = "vendor_boot 镜像（VNDRBOOT）";
+                    return TemporaryBootImageKind.VendorBoot;
+                }
+
+                if (magic.StartsWith("ANDROID!", StringComparison.Ordinal))
+                {
+                    kernelSize = BitConverter.ToUInt32(header, 8);
+                    uint headerVersion = BitConverter.ToUInt32(header, 40);
+                    // v3/v4 的 boot_img_hdr 结构里 ramdisk_size 在偏移 12，旧版本在偏移 16
+                    ramdiskSize = BitConverter.ToUInt32(header, headerVersion >= 3 ? 12 : 16);
+                    detail = $"Android boot 镜像 v{headerVersion}（kernel {kernelSize} 字节，ramdisk {ramdiskSize} 字节）";
+                    return kernelSize == 0
+                        ? TemporaryBootImageKind.InitBoot
+                        : TemporaryBootImageKind.AndroidBoot;
+                }
+
+                detail = "未识别的镜像格式（缺少 ANDROID! / VNDRBOOT 标识）";
+                return TemporaryBootImageKind.Unknown;
+            }
+            catch (Exception ex)
+            {
+                detail = $"读取镜像失败：{ex.Message}";
+                return TemporaryBootImageKind.Unknown;
+            }
+        }
+
+        private static bool HasFastbootPartitionInfo(string fastbootOutput, string partitionName)
+        {
+            if (string.IsNullOrWhiteSpace(fastbootOutput)) return false;
+            string escaped = Regex.Escape(partitionName);
+            return Regex.IsMatch(
+                fastbootOutput,
+                $@"\b(?:partition-(?:size|type)|has-slot):{escaped}(?:_[ab])?\s*:",
+                RegexOptions.IgnoreCase);
+        }
+
+        private static bool IsFastbootDeviceAb(string fastbootOutput)
+        {
+            if (string.IsNullOrWhiteSpace(fastbootOutput)) return false;
+
+            Match slotCountMatch = Regex.Match(
+                fastbootOutput,
+                @"\bslot-count\s*:\s*(\d+)",
+                RegexOptions.IgnoreCase);
+            if (slotCountMatch.Success &&
+                int.TryParse(slotCountMatch.Groups[1].Value, out int slotCount) &&
+                slotCount >= 2)
+            {
+                return true;
+            }
+
+            return Regex.IsMatch(
+                fastbootOutput,
+                @"\bhas-slot:boot\s*:\s*(?:yes|true)\b",
+                RegexOptions.IgnoreCase);
+        }
+
+        private static string ExtractExactFastbootVar(string fastbootOutput, string variableName)
+        {
+            if (string.IsNullOrWhiteSpace(fastbootOutput)) return string.Empty;
+            Match match = Regex.Match(
+                fastbootOutput,
+                $@"(?im)^\s*(?:\(bootloader\)\s*)?{Regex.Escape(variableName)}\s*:\s*([^\r\n]+)");
+            return match.Success ? match.Groups[1].Value.Trim() : string.Empty;
+        }
+
+        private async Task<bool> CheckTemporaryBootCompatibilityAsync(
+            string fastbootPath,
+            string targetDeviceSerial,
+            string imagePath,
+            TemporaryBootImageKind imageKind,
+            uint ramdiskSize)
+        {
+            string deviceVars;
+            try
+            {
+                deviceVars = await ExecuteFastbootCommandWithSerial(fastbootPath, "getvar all", targetDeviceSerial);
+            }
+            catch (Exception ex)
+            {
+                LogSimpleStatus($"[提示] 读取设备分区信息失败（{ex.Message}），跳过机型兼容性检查。");
+                return true;
+            }
+
+            if (string.IsNullOrWhiteSpace(deviceVars) || deviceVars.StartsWith("执行命令失败", StringComparison.Ordinal))
+            {
+                LogSimpleStatus("[提示] 未读取到设备分区信息，跳过机型兼容性检查。");
+                return true;
+            }
+
+            string userspace = ExtractExactFastbootVar(deviceVars, "is-userspace");
+            if (userspace.Equals("yes", StringComparison.OrdinalIgnoreCase) ||
+                userspace.Equals("true", StringComparison.OrdinalIgnoreCase) ||
+                userspace.Equals("1", StringComparison.Ordinal))
+            {
+                LogSimpleStatus("[已取消] 当前设备处于 FastbootD（用户空间）模式，无法进行 fastboot boot 临时启动。");
+                System.Windows.MessageBox.Show(
+                    this,
+                    "当前设备处于 FastbootD（用户空间 Fastboot）模式。\n\nfastboot boot 临时启动通常需要在 Bootloader/Fastboot 模式下执行，请先重启到 Bootloader 模式后再试。",
+                    "临时启动",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            bool? unlocked = null;
+            if (deviceVars.Contains("Device unlocked: true", StringComparison.OrdinalIgnoreCase))
+            {
+                unlocked = true;
+            }
+            else if (deviceVars.Contains("Device unlocked: false", StringComparison.OrdinalIgnoreCase))
+            {
+                unlocked = false;
+            }
+            else
+            {
+                string unlockedVar = ExtractExactFastbootVar(deviceVars, "unlocked");
+                if (Regex.IsMatch(unlockedVar, @"^(?:yes|true|1)$", RegexOptions.IgnoreCase))
+                {
+                    unlocked = true;
+                }
+                else if (Regex.IsMatch(unlockedVar, @"^(?:no|false|0)$", RegexOptions.IgnoreCase))
+                {
+                    unlocked = false;
+                }
+            }
+
+            if (unlocked == false)
+            {
+                LogSimpleStatus("[已取消] 设备 Bootloader 未解锁，无法进行 fastboot boot 临时启动。");
+                System.Windows.MessageBox.Show(
+                    this,
+                    "设备 Bootloader 当前未解锁，fastboot boot 临时启动会失败。\n\n请先解锁 Bootloader 后再试。",
+                    "临时启动",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            bool isAb = IsFastbootDeviceAb(deviceVars);
+            bool hasPartitionData =
+                deviceVars.Contains("partition-size:", StringComparison.OrdinalIgnoreCase) ||
+                deviceVars.Contains("partition-type:", StringComparison.OrdinalIgnoreCase) ||
+                deviceVars.Contains("has-slot:", StringComparison.OrdinalIgnoreCase);
+            bool hasRecovery = HasFastbootPartitionInfo(deviceVars, "recovery");
+            bool hasInitBoot = HasFastbootPartitionInfo(deviceVars, "init_boot");
+            bool hasVendorBoot = HasFastbootPartitionInfo(deviceVars, "vendor_boot");
+
+            if (hasPartitionData)
+            {
+                LogSimpleStatus(
+                    $"[设备分区] {(isAb ? "A/B 双槽" : "单槽/未检测到双槽")} | recovery: {(hasRecovery ? "独立分区" : "未检测到独立分区")} | init_boot: {(hasInitBoot ? "存在" : "未检测到")} | vendor_boot: {(hasVendorBoot ? "存在" : "未检测到")}");
+            }
+            else
+            {
+                LogSimpleStatus("[设备分区] 设备未返回分区列表，跳过分区布局判断。");
+            }
+
+            string fileName = Path.GetFileName(imagePath).ToLowerInvariant();
+            bool looksLikeRecoveryImage = Regex.IsMatch(fileName, @"recovery|twrp|(?:^|[_\-\s.])rec(?:[_\-\s.]|$)|恢复");
+            if (hasPartitionData && !hasRecovery && looksLikeRecoveryImage)
+            {
+                LogSimpleStatus("[提示] 设备没有独立 recovery 分区，且所选镜像名像 Recovery 镜像，等待用户确认。");
+                MessageBoxResult choice = System.Windows.MessageBox.Show(
+                    this,
+                    "检测到设备没有独立 recovery 分区。\n\n不同机型的 Recovery 位置不一样：\n• A/B 机型通常没有单独的 recovery 分区，Recovery 位于 boot 或 recovery-in-boot 镜像中；\n• 使用 init_boot / vendor_boot 的 GKI 机型，恢复组件也可能不在独立分区；\n• fastboot boot 是否能启动 Recovery 镜像取决于机型 Bootloader。\n\n当前镜像看起来像 Recovery 类镜像，仍要尝试临时启动吗？\n失败不会写入任何分区，重启即可恢复原系统。",
+                    "临时启动提示",
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Warning);
+                if (choice != MessageBoxResult.OK)
+                {
+                    return false;
+                }
+            }
+
+            if (hasPartitionData && hasInitBoot &&
+                imageKind == TemporaryBootImageKind.AndroidBoot &&
+                ramdiskSize == 0)
+            {
+                LogSimpleStatus("[提示] 该 boot 镜像不含 ramdisk，而设备使用 init_boot 分区；fastboot boot 可能无法完整启动，若失败重启即可，不会写入分区。");
+            }
+
+            return true;
+        }
+
         // 选择Boot镜像文件
         private void SelectBootFileButton_Click(object sender, RoutedEventArgs e)
         {
@@ -9758,6 +10008,55 @@ namespace WpfApp1
                     return;
                 }
 
+                bool isTemporaryBoot = TemporaryBootCheckBox.IsChecked == true;
+                TemporaryBootImageKind imageKind = TemporaryBootImageKind.AndroidBoot;
+                uint imageRamdiskSize = 0;
+                if (isTemporaryBoot)
+                {
+                    imageKind = InspectTemporaryBootImage(bootFilePath, out string imageDetail, out _, out imageRamdiskSize);
+                    if (imageKind == TemporaryBootImageKind.InitBoot)
+                    {
+                        LogSimpleStatus("[错误] 该镜像是 init_boot（无 kernel 的 ramdisk 镜像），不能通过 fastboot boot 单独临时启动。");
+                        System.Windows.MessageBox.Show(
+                            this,
+                            "检测到这是 init_boot（无 kernel 的 ramdisk 镜像）。\n\nfastboot boot 只能临时启动包含 kernel 的 boot / recovery 镜像，不能单独临时启动 init_boot。\n\n如需验证 init_boot，只能正式刷入后重启（请先备份原分区）。",
+                            "临时启动",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    if (imageKind == TemporaryBootImageKind.VendorBoot)
+                    {
+                        LogSimpleStatus("[错误] 这是 vendor_boot 镜像，fastboot boot 不能直接临时启动 vendor_boot。");
+                        System.Windows.MessageBox.Show(
+                            this,
+                            "检测到这是 vendor_boot 镜像（VNDRBOOT）。\n\nfastboot boot 通常不能直接临时启动 vendor_boot 分区内容，请改用包含 kernel 的完整 boot/recovery 镜像，或正式刷入 vendor_boot（请先备份原分区）。",
+                            "临时启动",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    if (imageKind == TemporaryBootImageKind.Unknown)
+                    {
+                        MessageBoxResult choice = System.Windows.MessageBox.Show(
+                            this,
+                            $"未识别为标准 Android boot/recovery 镜像：\n{imageDetail}\n\n仍要尝试 fastboot boot 吗？失败不会写入任何分区。",
+                            "临时启动",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Question);
+                        if (choice != MessageBoxResult.Yes)
+                        {
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        LogSimpleStatus($"[镜像检查] {imageDetail}");
+                    }
+                }
+
                 // 获取选择的设备序列号，确保整个过程使用同一设备
                 string targetDeviceSerial = GetSelectedDeviceSerial();
                 
@@ -9784,7 +10083,14 @@ namespace WpfApp1
 
                 var imageInfo = new FileInfo(bootFilePath);
                 var totalStopwatch = Stopwatch.StartNew();
-                LogSimpleStatus($"{imageInfo.Name} > {selectedPartition}.img | {imageInfo.Length / 1024d / 1024d:F0}MB");
+                if (isTemporaryBoot)
+                {
+                    LogSimpleStatus($"[临时启动] {imageInfo.Name} | {imageInfo.Length / 1024d / 1024d:F0}MB | 不写入分区，重启后恢复原系统");
+                }
+                else
+                {
+                    LogSimpleStatus($"{imageInfo.Name} > {selectedPartition}.img | {imageInfo.Length / 1024d / 1024d:F0}MB");
+                }
 
                 // 检查Fastboot设备连接
                 // 使用程序同目录中的flash文件夹中的fastboot.exe
@@ -9890,6 +10196,22 @@ namespace WpfApp1
                     deviceDetected = true;
                 }
 
+                if (isTemporaryBoot)
+                {
+                    bool compatible = await CheckTemporaryBootCompatibilityAsync(
+                        fastbootPath,
+                        targetDeviceSerial,
+                        bootFilePath,
+                        imageKind,
+                        imageRamdiskSize);
+                    if (!compatible)
+                    {
+                        bootflash.Value = 0;
+                        UpdateTransferRateText("0MB/s");
+                        return;
+                    }
+                }
+
                 // 检测到设备处于fastboot模式后，自动停止设备检测
                 // 创建一个模拟的按钮对象来调用Button_Click_1方法（停止检测设备）
                 var simulatedStopButton = new System.Windows.Controls.Button();
@@ -9900,23 +10222,37 @@ namespace WpfApp1
                 bootflash.Value = 20;
 
                 // 执行刷入命令，进度将由fastboot实时输出控制
-                string flashCommand = $"flash {selectedPartition} \"{bootFilePath}\""; 
+                string flashCommand = isTemporaryBoot
+                    ? $"boot \"{bootFilePath}\""
+                    : $"flash {selectedPartition} \"{bootFilePath}\"";
                 string flashResult = await ExecuteFastbootCommandWithSerial(fastbootPath, flashCommand, targetDeviceSerial);
 
-                if (flashResult.StartsWith("ERROR_DETECTED"))
+                if (flashResult.StartsWith("ERROR_DETECTED") ||
+                    flashResult.Contains("FAILED", StringComparison.OrdinalIgnoreCase))
                 {
                     LogSimpleStatus($"[失败] {GetFastbootErrorSummary(flashResult)}");
+                    if (isTemporaryBoot)
+                    {
+                        LogSimpleStatus("临时启动未成功，未写入任何分区；可重启设备回到原系统。");
+                    }
                     bootflash.Value = 0;
                     UpdateTransferRateText("0MB/s");
-                    // 错误时也不隐藏进度条
+                    // 失败时也不隐藏进度条
                 }
                 else if (flashResult.Contains("OKAY", StringComparison.OrdinalIgnoreCase) ||
                          flashResult.Contains("finished", StringComparison.OrdinalIgnoreCase))
                 {
-                    LogSimpleStatus($"Flashing {selectedPartition}.img...OK");
+                    LogSimpleStatus(isTemporaryBoot
+                        ? $"临时启动 {imageInfo.Name}...OK"
+                        : $"Flashing {selectedPartition}.img...OK");
+
+                    if (isTemporaryBoot)
+                    {
+                        LogSimpleStatus("已发送临时启动镜像，设备正在从该镜像启动；未写入任何分区，重启后会恢复原系统。");
+                    }
 
                     // 检查是否需要自动重启
-                    if (AutoRebootCheckBox.IsChecked == true)
+                    if (!isTemporaryBoot && AutoRebootCheckBox.IsChecked == true)
                     {
                         LogSimpleStatus("[Rebooting]发送重启命令...");
                         bootflash.Value = 95;
@@ -9954,16 +10290,13 @@ namespace WpfApp1
                     bootflash.Value = 0;
                     UpdateTransferRateText("0MB/s");
                 }
-                else if (flashResult.Contains("FAILED", StringComparison.OrdinalIgnoreCase))
-                {
-                    LogSimpleStatus($"[失败] {GetFastbootErrorSummary(flashResult)}");
-                    bootflash.Value = 0;
-                    UpdateTransferRateText("0MB/s");
-                    // 失败时也不隐藏进度条
-                }
                 else
                 {
                     LogSimpleStatus($"[警告] Fastboot 未返回明确结果 | {GetFastbootErrorSummary(flashResult)}");
+                    if (isTemporaryBoot)
+                    {
+                        LogSimpleStatus("临时启动结果不明确；如设备未进入所选镜像，重启即可回到原系统，未写入任何分区。");
+                    }
                     // 如果没有明确的成功或失败标识，假设成功
                     bootflash.Value = 100;
                     await Task.Delay(2000);
@@ -10021,7 +10354,8 @@ namespace WpfApp1
         {
             try
             {
-                bool showNativeOutput = arguments.TrimStart().StartsWith("flash ", StringComparison.OrdinalIgnoreCase);
+                bool showNativeOutput = arguments.TrimStart().StartsWith("flash ", StringComparison.OrdinalIgnoreCase)
+                    || arguments.TrimStart().StartsWith("boot ", StringComparison.OrdinalIgnoreCase);
 
                 return await Task.Run(() =>
                 {

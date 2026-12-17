@@ -959,6 +959,7 @@ namespace WpfApp1
             InitializeAutoRootModeUiState();
             UpdateAvbModeFileInputs();
             InitializeVioletDownload();
+            InitializeOnlineUpdateUi();
             
             // 屏幕适配逻辑：默认窗口比原版更大，同时保证完整落在工作区内并保持 5:4 比例
             Rect workArea = SystemParameters.WorkArea;

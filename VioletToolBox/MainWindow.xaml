@@ -8307,10 +8307,98 @@
                                         </Setter.Value>
                                     </Setter>
                                 </Style>
+                                <Style x:Key="AboutActionButtonStyle" TargetType="Button">
+                                    <Setter Property="Height" Value="34"/>
+                                    <Setter Property="Padding" Value="14,0"/>
+                                    <Setter Property="Background" Value="#FF2F81F7"/>
+                                    <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="FontSize" Value="13"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                <Border x:Name="AboutActionButtonBorder"
+                                                         Background="{TemplateBinding Background}"
+                                                         CornerRadius="6"
+                                                         Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="AboutActionButtonBorder" Property="Background" Value="#FF1F6FEB"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="AboutActionButtonBorder" Property="Background" Value="#FF1A5FCC"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter TargetName="AboutActionButtonBorder" Property="Background" Value="#FFB8C2CC"/>
+                                                        <Setter Property="Cursor" Value="Arrow"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
                             </Grid.Resources>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                            HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="16,12,16,24">
+
+                                    <!-- 软件更新 -->
+                                    <TextBlock Text="软件更新" Style="{StaticResource AboutSectionTitleStyle}"/>
+                                    <Border Style="{StaticResource AboutCardStyle}" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock x:Name="UpdateVersionText"
+                                                               FontSize="14"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#FF1F2328"
+                                                               Text="当前版本：--"/>
+                                                    <TextBlock x:Name="UpdateStatusText"
+                                                               Margin="0,4,0,0"
+                                                               Style="{StaticResource AboutBodyTextStyle}"
+                                                               Text="尚未检查更新"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1"
+                                                            Orientation="Horizontal"
+                                                            VerticalAlignment="Center">
+                                                    <Button x:Name="CheckUpdateButton"
+                                                            Content="检查更新"
+                                                            Style="{StaticResource AboutActionButtonStyle}"
+                                                            Click="CheckUpdateButton_Click"/>
+                                                    <Button x:Name="InstallUpdateButton"
+                                                            Content="下载并安装"
+                                                            Margin="8,0,0,0"
+                                                            Style="{StaticResource AboutActionButtonStyle}"
+                                                            IsEnabled="False"
+                                                            Click="InstallUpdateButton_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <ProgressBar x:Name="UpdateProgressBar"
+                                                         Height="8"
+                                                         Margin="0,12,0,0"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Value="0"
+                                                         Visibility="Collapsed"/>
+                                            <ScrollViewer x:Name="UpdateNotesScroll"
+                                                          Margin="0,10,0,0"
+                                                          MaxHeight="110"
+                                                          VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Disabled"
+                                                          Visibility="Collapsed">
+                                                <TextBlock x:Name="UpdateNotesText"
+                                                           Style="{StaticResource AboutBodyTextStyle}"/>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Border>
 
                                     <!-- 作者区域 -->
                                     <TextBlock Text="项目作者" Style="{StaticResource AboutSectionTitleStyle}"/>

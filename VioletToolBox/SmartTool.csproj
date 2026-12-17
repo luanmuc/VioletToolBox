@@ -6,6 +6,9 @@
     <AssemblyName>VioletToolBox</AssemblyName>
     <Product>VioletToolBox</Product>
     <Title>VioletToolBox</Title>
+    <Version>3.2.1</Version>
+    <AssemblyVersion>3.2.1.0</AssemblyVersion>
+    <FileVersion>3.2.1.0</FileVersion>
     <PackageId>VioletToolBox</PackageId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -77,6 +80,10 @@
 
   <ItemGroup>
     <Content Include="logo2.ico" />
+    <Content Include="Version.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <None Update="Protos\update_metadata.proto">
       <GrpcServices>None</GrpcServices>
     </None>
